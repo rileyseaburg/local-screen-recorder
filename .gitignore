@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.codetether/
+.codetether-agent/
+.codetether-worktrees/
+test-results/
+playwright-report/
+dist/
+*.log
+
+# Private local verification reports; source tests remain versioned.
+/EVIDENCE.md
+/*_EVIDENCE.md

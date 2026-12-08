@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Local Screen Recorder</title>
+    <link rel="icon" href="icons/32.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="recorder.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#"
+        ><span class="brand-mark" aria-hidden="true">●</span
+        ><span>local<span class="brand-light"> / recorder</span></span></a
+      >
+      <nav aria-label="Main">
+        <a class="nav-active" href="#">Recorder</a
+        ><a href="#library">My recordings <span id="nav-count">0</span></a>
+      </nav>
+      <button id="settings-open" class="settings-button">
+        <span id="connection-dot" class="connection-dot"></span
+        ><span id="connection-label">Connect storage</span><span aria-hidden="true">↗</span>
+      </button>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow"><span></span> FEWER MEETINGS. MORE CLARITY.</p>
+          <h1>Show it. <span>Share it.</span></h1>
+          <p class="subtitle">Your screen, your voice, your point. All in one simple recording.</p>
+        </div>
+        <div class="privacy-note">
+          <span aria-hidden="true">◈</span>
+          <div>Your work. Your storage.<small>Powered by your own MinIO & CDN</small></div>
+        </div>
+      </section>
+      <section class="workspace" aria-label="Screen recorder">
+        <div class="workspace-bar">
+          <span
+            ><span class="window-dot"></span><span class="window-dot"></span
+            ><span class="window-dot"></span
+            ><span class="workspace-title">Recording studio</span></span
+          ><span id="capture-status" class="status-pill">READY WHEN YOU ARE</span>
+        </div>
+        <div class="stage" id="stage">
+          <video
+            id="preview"
+            autoplay
+            muted
+            playsinline
+            hidden
+            aria-label="Live screen preview"
+          ></video>
+          <div class="stage-empty" id="stage-empty">
+            <div class="screen-art" aria-hidden="true">
+              <div class="art-top"><i></i><i></i><i></i></div>
+              <div class="art-body">
+                <div class="art-menu"><b></b><b></b><b></b></div>
+                <div class="art-content">
+                  <b></b><b></b>
+                  <div></div>
+                </div>
+              </div>
+              <div class="art-record"><span></span> REC</div>
+              <div class="art-cursor">↖</div>
+            </div>
+            <h2>A good explanation starts here.</h2>
+            <p>
+              Choose a tab, a window, or your entire screen.<br />We’ll take care of the recording.
+            </p>
+            <div class="stage-tags">
+              <span>↗ Up to 1080p</span><span>◉ Screen + audio</span><span>⌁ Yours to keep</span>
+            </div>
+          </div>
+          <div class="recording-overlay" id="recording-overlay" hidden>
+            <span id="recording-dot"></span><span id="timer">00:00</span
+            ><span id="paused-label" hidden>PAUSED</span>
+          </div>
+        </div>
+        <div class="control-panel">
+          <label class="title-field"
+            ><span>RECORDING NAME</span
+            ><input
+              id="recording-title"
+              type="text"
+              maxlength="120"
+              placeholder="What are you working on?"
+              aria-label="Recording name"
+          /></label>
+          <div class="capture-options">
+            <label class="toggle-label"
+              ><input id="microphone" type="checkbox" checked /><span class="toggle"></span
+              >Microphone</label
+            ><label class="toggle-label"
+              ><input id="system-audio" type="checkbox" checked /><span class="toggle"></span>Screen
+              audio</label
+            >
+          </div>
+          <div class="record-actions">
+            <button id="start" class="button primary">
+              <span class="record-icon"></span>Start recording</button
+            ><button id="pause" class="button secondary" hidden>Pause</button
+            ><button id="stop" class="button danger" hidden>
+              <span class="stop-icon"></span>Stop & save
+            </button>
+          </div>
+        </div>
+      </section>
+      <div class="under-studio">
+        <p>
+          <span aria-hidden="true">ⓘ</span> Enable “Share audio” in the screen picker to include tab
+          or system sound.
+        </p>
+        <span>Saved to this browser first. Shared only when you choose.</span>
+      </div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section class="library" id="library">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR PERSONAL VIDEO SHELF</p>
+            <h2>My recordings <span id="library-count">0</span></h2>
+          </div>
+          <button id="import-video" class="button secondary">Import local video</button>
+          <input
+            id="import-video-file"
+            type="file"
+            accept="video/mp4,video/webm,.mp4,.webm"
+            hidden
+          />
+          <span class="local-badge">◈ Stored on this device</span>
+          <span id="import-status" role="status"></span>
+        </div>
+        <div id="recordings"></div>
+        <div class="empty-library" id="empty-library">
+          <span class="empty-icon" aria-hidden="true">▷</span>
+          <div>
+            <h3>Big ideas. Small play button.</h3>
+            <p>Your recordings will appear here, ready to preview, download, or share.</p>
+          </div>
+          <span class="empty-arrow" aria-hidden="true">↖</span>
+        </div>
+      </section>
+      <footer>
+        <span><b>local</b> / recorder</span><span>A little video goes a long way.</span
+        ><span>LOCAL-FIRST RECORDING</span>
+      </footer>
+    </main>
+    <dialog id="settings-dialog" aria-labelledby="settings-heading">
+      <form id="settings-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">MAKE IT YOURS</p>
+            <h2 id="settings-heading">Connect your storage</h2>
+          </div>
+          <button type="button" class="icon-button" id="settings-close" aria-label="Close settings">
+            ×
+          </button>
+        </div>
+        <p class="dialog-description">
+          Recordings go through your upload server to MinIO. Your storage credentials never leave
+          the server.
+        </p>
+        <label class="form-field"
+          >Upload server URL<input
+            id="api-url"
+            type="url"
+            placeholder="http://localhost:8787"
+            required
+          /><small>Use HTTPS, or localhost if the server runs on this computer.</small></label
+        ><label class="form-field"
+          >Upload token<input
+            id="api-token"
+            type="password"
+            autocomplete="off"
+            required
+            minlength="32"
+            placeholder="Paste your server’s UPLOAD_TOKEN"
+          /><small>Saved locally in this extension. Never included in share links.</small></label
+        >
+        <div class="extension-id">
+          Extension ID <code id="extension-id"></code
+          ><small>Add this ID to EXTENSION_IDS in your server’s .env file.</small>
+        </div>
+        <p id="settings-message" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" id="test-connection" class="button secondary">
+            Test connection</button
+          ><button type="submit" class="button primary">Save connection ↗</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-heading">
+      <div class="dialog-heading">
+        <h2 id="player-heading">Preview</h2>
+        <button class="icon-button" id="player-close" aria-label="Close preview">×</button>
+      </div>
+      <video id="player" controls playsinline></video>
+      <p class="dialog-description">
+        Local preview · Your video stays on this device until you upload it.
+      </p>
+    </dialog>
+    <dialog id="redaction-dialog" class="redaction-dialog" aria-labelledby="redaction-heading">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">REVIEW BEFORE YOU SHARE</p>
+          <h2 id="redaction-heading">Redact sensitive information</h2>
+        </div>
+        <button id="redaction-close" class="icon-button" aria-label="Close redaction editor">
+          ×
+        </button>
+      </div>
+      <p class="dialog-description">
+        Draw a box over text, read and confirm it, then Redact this text throughout video. The
+        default action searches the entire recording, including earlier appearances and duplicates.
+        Manual boxes still start at the selected time. Review every result and gap; local OCR is not
+        a guarantee that every piece of private information was found.
+      </p>
+      <p id="redaction-public-warning" class="notice error" hidden>
+        This original is already on your CDN. Making a redacted copy will NOT remove or revoke the
+        original. Remove it in MinIO and purge CDN caches separately.
+      </p>
+      <video id="redaction-source" class="export-media-source" playsinline preload="auto"></video>
+      <div class="redaction-timeline">
+        <button id="redaction-play" class="button secondary">Play preview</button>
+        <button id="redaction-back" class="button secondary" aria-label="Back half a second">
+          −0.5s
+        </button>
+        <button id="redaction-forward" class="button secondary" aria-label="Forward half a second">
+          +0.5s
+        </button>
+        <input
+          id="redaction-seek"
+          type="range"
+          min="0"
+          max="1"
+          value="0"
+          step="0.01"
+          aria-label="Preview position"
+        /><output id="redaction-time" aria-label="Current preview time">0.00s</output>
+        <label
+          >Go to (seconds)
+          <input
+            id="redaction-position"
+            type="number"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.00"
+            aria-label="Playhead time in seconds"
+          />
+        </label>
+        <button id="redaction-deselect" class="button secondary">Deselect box · edit time</button>
+        <output
+          id="redaction-selected-range"
+          class="redaction-keyboard-mode"
+          aria-label="Selected box timestamps"
+        ></output>
+        <small id="redaction-keyboard-mode" class="redaction-keyboard-mode"
+          >Paused: ← / → step 0.5s · Shift + ← / → step 0.1s</small
+        >
+        <span
+          id="redaction-tracking-feedback"
+          class="redaction-keyboard-mode"
+          role="status"
+          hidden
+        ></span>
+        <p
+          id="redaction-coverage-status"
+          class="notice redaction-coverage"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          No redaction boxes. Draw a box or search the whole video for text.
+        </p>
+        <button id="redaction-jump-active" class="button secondary" hidden>
+          Go to selected box's start
+        </button>
+      </div>
+      <canvas
+        id="redaction-canvas"
+        tabindex="0"
+        aria-label="Video redaction area: drag to draw a solid box; click a box to select it"
+      ></canvas>
+      <div class="redaction-tools">
+        <span id="redaction-count">0 solid boxes · entire video</span
+        ><button id="redaction-cover" class="button secondary">Cover entire frame</button
+        ><button id="redaction-clear" class="button secondary">Clear boxes</button>
+      </div>
+      <div id="redaction-boxes" class="redaction-tools" aria-label="Redaction boxes"></div>
+      <fieldset class="redaction-tracking">
+        <legend>Follow scrolling or page changes</legend>
+        <label
+          >Selected box
+          <select id="redaction-track" aria-label="Selected redaction box"></select
+        ></label>
+        <div class="redaction-tools">
+          <button id="redaction-new" class="button secondary">Draw new box at 0.00s</button
+          ><button id="redaction-keyframe" class="button secondary">
+            Set box position at 0.00s
+          </button>
+        </div>
+        <div class="redaction-tools">
+          <label
+            >Show from (seconds)
+            <input id="redaction-from" type="number" min="0" step="0.05" value="0"
+          /></label>
+          <label
+            >Show until (seconds)
+            <input id="redaction-until" type="number" min="0.05" step="0.05" value="1"
+          /></label>
+          <label
+            >Between positions
+            <select id="redaction-motion">
+              <option value="linear">Follow smoothly (scrolling)</option>
+              <option value="hold">Hold then jump (page changes)</option>
+              <option value="sweep">Cover between text detections (OCR)</option>
+            </select></label
+          >
+        </div>
+        <div id="redaction-keyframes" class="redaction-tools" aria-label="Mask keyframes"></div>
+        <div class="redaction-tools">
+          <button id="redaction-read-text" class="button secondary">
+            Read text in selected box
+          </button>
+        </div>
+        <label class="form-field"
+          >Find every occurrence (local only)
+          <input
+            id="redaction-find-text"
+            type="text"
+            maxlength="256"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Exact text anywhere in this video"
+          />
+        </label>
+        <button id="redaction-find-all" class="button primary">
+          Find and track all occurrences
+        </button>
+        <p id="redaction-find-status" class="dialog-description" role="status"></p>
+        <p class="dialog-description">
+          Searches the whole clip, including duplicate text and later reappearances. Samples every
+          0.5 seconds and adds editable timed boxes. Adaptive contrast helps faint text. It can
+          still miss brief or unreadable text. Review every generated segment and its boundaries
+          before export. No text is saved in video metadata. Up to ten minutes per clip.
+        </p>
+        <label class="form-field"
+          >Text to follow (local only)
+          <input
+            id="redaction-content-text"
+            type="text"
+            maxlength="256"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Read the box, or enter the exact email/text"
+          />
+          <small
+            >Confirm the recognized text. Matching keeps punctuation and digits; it does not guess
+            based on nearby pixels. This value is not saved in video metadata.</small
+          >
+        </label>
+        <label class="form-field"
+          >Text redaction scope
+          <select id="redaction-text-scope">
+            <option value="video" selected>Entire video (default)</option>
+            <option value="forward">From playhead only (advanced)</option>
+          </select>
+        </label>
+        <div class="redaction-tools">
+          <button id="redaction-auto" class="button primary">
+            Redact this text throughout video
+          </button>
+          <button id="redaction-replay-track" class="button secondary" disabled>
+            Replay tracked motion
+          </button>
+          <button id="redaction-auto-undo" class="button secondary">Undo auto-track</button>
+          <button id="redaction-auto-review" class="button secondary">
+            I reviewed/corrected this track
+          </button>
+        </div>
+        <p id="redaction-auto-status" class="dialog-description" role="status"></p>
+        <p class="dialog-description">
+          Entire video is the default: it replaces the selected box with new results for earlier and
+          later appearances, including duplicates. Cancellation or failure keeps existing boxes.
+          Choose From playhead only explicitly for a limited forward track. All generated segments
+          require review before export.
+        </p>
+
+        <p class="dialog-description">
+          When previously tracked text is no longer recognized, its box ends at that sampled
+          timestamp. Review this boundary: an OCR miss is not proof that the text disappeared. If it
+          reappears later, add another timed box. Ambiguous or low-confidence matches stop tracking
+          without shortening the box.
+        </p>
+      </fieldset>
+      <label class="form-field"
+        >Redacted copy name<input id="redaction-name" maxlength="120" /><small
+          >Check that the title itself does not contain private information.</small
+        ></label
+      >
+      <label class="redaction-audio"
+        ><input id="redaction-mute" type="checkbox" checked /> Remove all audio from this copy
+        (recommended for spoken PII)</label
+      >
+      <p id="redaction-status" class="dialog-description" role="status" aria-live="polite"></p>
+      <progress
+        id="redaction-progress"
+        max="100"
+        value="0"
+        aria-label="Redaction export progress"
+        hidden
+      ></progress>
+      <div class="dialog-actions">
+        <button id="redaction-cancel" class="button secondary" hidden>Cancel export</button
+        ><button id="redaction-export" class="button primary">Create redacted MP4</button>
+      </div>
+      <p class="dialog-description">
+        Export takes about as long as the video. The original remains on this device. Review the new
+        copy before sharing. Keyframes interpolate only the positions you supply; check fast
+        scrolling and every page change for misses.
+      </p>
+    </dialog>
+    <dialog id="review-dialog" class="player-dialog" aria-labelledby="review-heading">
+      <div class="dialog-heading">
+        <h2 id="review-heading">Review redacted copy</h2>
+        <button id="review-close" class="icon-button" aria-label="Close redacted review">×</button>
+      </div>
+      <video id="review-player" controls playsinline></video>
+      <p class="dialog-description">
+        Watch the entire result. Check moving content, audio, and the title. This copy has burned-in
+        masks, but the app cannot determine whether all PII was covered.
+      </p>
+      <div class="dialog-actions">
+        <button id="review-approve" class="button primary">
+          I reviewed this copy — allow sharing
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>

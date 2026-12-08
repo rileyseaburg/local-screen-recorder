@@ -1,0 +1,37 @@
+{
+  "name": "local-screen-recorder",
+  "version": "1.5.2",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "A local-first screen recorder extension with a MinIO upload gateway.",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "playwright test",
+    "check": "node scripts/check.js",
+    "format:check": "prettier --check extension server scripts tests README.md package.json playwright.config.js .prettierrc.json",
+    "preview:extension": "node scripts/preview-extension.js",
+    "storage:import-vault": "node scripts/vault-inspect.js",
+    "test:live": "node scripts/verify-live-upload.js",
+    "storage:setup": "node --env-file-if-exists=.env scripts/setup-storage.js",
+    "package:extension": "node scripts/package-extension.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.922.0",
+    "@aws-sdk/lib-storage": "^3.922.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "fflate": "^0.8.3",
+    "mediabunny": "^1.25.0",
+    "prettier": "^3.9.10",
+    "tesseract.js": "7.0.0"
+  }
+}

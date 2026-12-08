@@ -1,0 +1,12 @@
+{
+  "mediabunny.min.mjs": {
+    "source": "mediabunny/dist/bundles/mediabunny.min.mjs",
+    "bytes": 410807,
+    "sha256": "7240b97416dcb55c06b0da791d5bda847dba135ee4a2cd54c8db00f765cbc2bb"
+  },
+  "LICENSE": {
+    "source": "mediabunny/LICENSE",
+    "bytes": 16726,
+    "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+  }
+}
